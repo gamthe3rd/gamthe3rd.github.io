@@ -33,6 +33,10 @@ jobs:
           root='http://127.0.0.1:8765'
           with sync_playwright() as p:
               browser=p.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+              def snap(name):
+                  page.wait_for_timeout(500)
+                  page.screenshot(path=str(out/(name+'.jpg')),type='jpeg',quality=90,timeout=30000)
+                  print('Captured '+name,flush=True)
               page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
               page.on('pageerror',lambda e: print('Page error:',e,flush=True))
               page.add_init_script('localStorage.setItem("welfare-check-settings", JSON.stringify({bright:1.35,filt:1}));')
@@ -65,10 +69,6 @@ jobs:
               page.close()
               page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
               page.on('pageerror',lambda e: print('Page error:',e,flush=True))
-              def snap(name):
-                  page.wait_for_timeout(500)
-                  page.screenshot(path=str(out/(name+'.jpg')),type='jpeg',quality=90,timeout=30000)
-                  print('Captured '+name,flush=True)
               page.goto(root+'/play/grimkin.html#qa',wait_until='domcontentloaded',timeout=90000)
               page.wait_for_function('!!window.GrimkinQA && mode==="title"',timeout=90000)
               page.wait_for_function('Object.values(assets).every(i=>i.complete && i.naturalWidth>0)',timeout=90000)
