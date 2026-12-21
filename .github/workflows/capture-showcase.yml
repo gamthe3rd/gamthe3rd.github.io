@@ -52,15 +52,36 @@ jobs:
               page.wait_for_function('mode==="dialogue"',timeout=20000)
               page.evaluate('while(mode==="dialogue") nextDialogue()')
               page.wait_for_function('mode==="world"',timeout=20000)
-              page.evaluate('GrimkinQA.go("R01-A04")')
+              page.evaluate('S.x=480;S.y=470')
+              page.keyboard.press('Enter')
+              page.wait_for_function('S.interior===null',timeout=20000)
               snap('grimkin-town')
-              page.evaluate('GrimkinQA.go("R01-A27")')
-              snap('grimkin-ravine')
-              page.evaluate('GrimkinQA.go("R01-A05")')
-              snap('grimkin-forest')
+              page.evaluate('GrimkinQA.action("lodge")')
+              snap('grimkin-lodge')
+              page.evaluate('GrimkinQA.action("counter");while(mode==="dialogue") nextDialogue()')
+              page.evaluate('GrimkinQA.action("door")')
+              page.wait_for_function('S.interior===null && !doorFade',timeout=20000)
+              page.evaluate('GrimkinQA.action("port_R01-A04.N");GrimkinQA.action("port_R01-A26.N");GrimkinQA.action("port_R01-A05.W");GrimkinQA.action("port_R01-A27.W");GrimkinQA.action("rite")')
+              page.wait_for_function('mode==="rite"',timeout=20000)
+              snap('grimkin-starters')
+              page.keyboard.press('Enter')
+              page.keyboard.press('Enter')
+              page.wait_for_function('mode==="starterMint"',timeout=20000)
+              page.wait_for_timeout(2800)
+              snap('grimkin-ritual')
+              page.wait_for_timeout(4200)
+              page.keyboard.press('Enter')
+              page.evaluate('while(mode==="dialogue") nextDialogue()')
+              page.wait_for_function('mode==="battle"',timeout=25000)
+              snap('grimkin-battle')
+              page.keyboard.press('Enter')
+              page.keyboard.press('Enter')
+              page.wait_for_timeout(600)
+              snap('grimkin-fate')
               page.close()
               page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
               page.on('pageerror',lambda e: print('Page error:',e,flush=True))
+              page.add_init_script('localStorage.setItem("welfare-check-settings", JSON.stringify({bright:1.35,filt:1}));')
               page.goto(root+'/capture-welfare/?inspect',wait_until='domcontentloaded',timeout=90000)
               page.locator('#loading').wait_for(state='detached',timeout=300000)
               panel=page.locator('div').filter(has_text='REV 12 | INSPECTION').filter(has=page.get_by_role('button',name='Door route test',exact=True))
@@ -68,12 +89,25 @@ jobs:
               page.evaluate('document.querySelector("button").ownerDocument.querySelectorAll("button").forEach(b=>{if(b.textContent==="Door route test")b.parentElement.id="capture-panel"})')
               page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="hidden"')
               snap('welfare-title')
-              for checkpoint,name in [('Car','welfare-car'),('Exterior','welfare-exterior'),('Living','welfare-interior')]:
+              for checkpoint,name in [('Car','welfare-car'),('Trail','welfare-trail'),('Exterior','welfare-exterior'),('Kitchen','welfare-kitchen'),('Living','welfare-interior'),('Bathroom','welfare-bathroom'),('Bedroom','welfare-bedroom'),('Creature','welfare-creature')]:
                   page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="visible"')
                   page.get_by_role('button',name=checkpoint,exact=True).click()
                   page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="hidden"')
                   page.wait_for_timeout(3500)
                   snap(name)
+              # A close front-quarter angle of the actual patrol vehicle, using the in-game camera and default lens.
+              page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="visible"')
+              page.get_by_role('button',name='Car',exact=True).click()
+              page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="hidden"')
+              page.evaluate('''() => {
+                  const G=window.G, P=G.P, car=G.car;
+                  const target=car.position.clone();
+                  P.x=target.x-4.7; P.z=target.z-4.3;
+                  P.y=G.terrainH(P.x,P.z); P.yaw=P.cy=Math.atan2(P.x-target.x,P.z-target.z);P.pitch=P.cp=-.07;
+                  P.vx=P.vz=0;G.simulate(.20);G.qaDirty=true;
+              }''')
+              page.wait_for_timeout(3000)
+              snap('welfare-car-quarter')
               browser.close()
           PY
       - uses: actions/upload-artifact@v4
