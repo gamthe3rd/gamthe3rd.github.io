@@ -1,0 +1,84 @@
+name: Capture portfolio game screenshots
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/capture-showcase.yml
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gamthe3rd/WelfareCheck_GAME_DEMO
+          path: capture-welfare
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Capture in-game views
+        run: |
+          python -m http.server 8765 > /tmp/portfolio-server.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import time
+          out=Path('portfolio-captures');out.mkdir(exist_ok=True)
+          root='http://127.0.0.1:8765'
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+              page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
+              page.on('pageerror',lambda e: print('Page error:',e,flush=True))
+              def snap(name):
+                  page.wait_for_timeout(500)
+                  page.screenshot(path=str(out/(name+'.jpg')),type='jpeg',quality=90,timeout=30000)
+                  print('Captured '+name,flush=True)
+              page.goto(root+'/play/grimkin.html#qa',wait_until='domcontentloaded',timeout=90000)
+              page.wait_for_function('!!window.GrimkinQA && mode==="title"',timeout=90000)
+              page.wait_for_function('Object.values(assets).every(i=>i.complete && i.naturalWidth>0)',timeout=90000)
+              page.evaluate('GrimkinQA.boot()')
+              page.keyboard.press('Enter')
+              page.wait_for_function('mode==="studio"',timeout=20000)
+              page.wait_for_function('mode==="title"',timeout=30000)
+              page.wait_for_timeout(1200)
+              snap('grimkin-title')
+              page.keyboard.press('Enter')
+              page.wait_for_function('mode==="dialogue"',timeout=20000)
+              page.evaluate('while(mode==="dialogue") nextDialogue()')
+              page.wait_for_function('mode==="world"',timeout=20000)
+              page.evaluate('GrimkinQA.go("R01-A04")')
+              snap('grimkin-town')
+              page.evaluate('GrimkinQA.go("R01-A27")')
+              snap('grimkin-ravine')
+              page.evaluate('GrimkinQA.go("R01-A05")')
+              snap('grimkin-forest')
+              page.close()
+              page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
+              page.on('pageerror',lambda e: print('Page error:',e,flush=True))
+              page.goto(root+'/capture-welfare/?inspect',wait_until='domcontentloaded',timeout=90000)
+              page.locator('#loading').wait_for(state='detached',timeout=300000)
+              panel=page.locator('div').filter(has_text='REV 12 | INSPECTION').filter(has=page.get_by_role('button',name='Door route test',exact=True))
+              # Identify the inspection panel via its unique direct button child.
+              page.evaluate('document.querySelector("button").ownerDocument.querySelectorAll("button").forEach(b=>{if(b.textContent==="Door route test")b.parentElement.id="capture-panel"})')
+              page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="hidden"')
+              snap('welfare-title')
+              for checkpoint,name in [('Car','welfare-car'),('Exterior','welfare-exterior'),('Living','welfare-interior')]:
+                  page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="visible"')
+                  page.get_by_role('button',name=checkpoint,exact=True).click()
+                  page.locator('#capture-panel').evaluate('(el)=>el.style.visibility="hidden"')
+                  page.wait_for_timeout(3500)
+                  snap(name)
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-captures
+          path: portfolio-captures/
+          if-no-files-found: error
