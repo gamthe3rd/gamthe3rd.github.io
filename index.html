@@ -4,7 +4,23 @@
 <meta name="description" content="Geert Alexander Moes — GAM3 Studios. Explore my playable games, engineering projects and technical portfolio.">
 <meta name="theme-color" content="#080807"><title>Geert Alexander Moes | GAM3 Studios</title>
 <link rel="stylesheet" href="style.css?v=gam3-20261227"><link rel="icon" href="favicon.svg?v=gam3-20261227" type="image/svg+xml">
-<style>#wc-play[hidden]{display:none!important}</style></head><body>
+<style>
+#wc-play[hidden],#dt-play[hidden]{display:none!important}
+.project.deadtrail{min-height:0;align-items:center}
+.deadtrail .art{aspect-ratio:16/9;min-height:0;align-self:center}
+.deadtrail .art img{inset:0;object-fit:cover}
+.deadtrail .art:hover img{scale:1}
+.deadtrail .project-body{padding:18px 22px}
+.deadtrail .project-body h3{margin:6px 0}
+.deadtrail .project-body p{margin:0 0 12px}
+.deadtrail-details{margin-top:12px;border:1px solid #3c352c;border-radius:7px;background:#181613;color:#c4bcb0;font-size:14px}
+.deadtrail-details summary{cursor:pointer;padding:12px 16px;color:#e3dacd;font-weight:600}
+.deadtrail-details summary:focus-visible{outline:2px solid #d8ae72;outline-offset:3px}
+.deadtrail-details-body{padding:0 16px 12px}
+.deadtrail-details-body .note a{color:#d8ae72}
+@media(max-width:1120px){.project.deadtrail{grid-template-columns:1fr}}
+@media(max-width:520px){.deadtrail .project-body{padding:20px 22px}}
+</style></head><body>
 <header class="shell nav"><a href="#" class="brand" aria-label="GAM3 Studios"><span class="brand-symbol" aria-hidden="true"><img src="assets/gam3-studios.png" alt=""></span><span class="brand-wordmark" aria-hidden="true"><img src="assets/gam3-studios.png" alt=""></span></a><nav aria-label="Main"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#contact">Connect</a><a href="https://github.com/gamthe3rd" class="outline">GitHub ↗</a></nav></header>
 <main>
 <section class="hero shell">
@@ -19,18 +35,21 @@
 </section>
 <!-- Portfolio showcase standard: list newest games first; each game has a genuine title-screen screenshot as its card image and exactly three compact landscape 16:9 gameplay thumbnails beneath it, showcasing different mechanics, environments or visually distinctive moments. Capture from the actual published revision, not generated concept art. -->
 <section class="shell section" id="work"><div class="section-head"><div><div class="eyebrow">THE PROJECTS</div><h2>Built to be explored.</h2></div><p>Try the games in your browser, browse their source code and see the systems behind them.</p></div>
-<article class="project welfare">
-<a class="art" href="/dead-trail-demo/" aria-label="Play Dead Trail"><img src="assets/deadtrail-title.jpg" alt="Dead Trail title screen" width="1280" height="720" style="object-fit:contain;background:#000"></a>
-<div class="project-body"><div class="tag"><i></i> VERSION 2.9 · EARLY DEMO · WORK IN PROGRESS</div><h3>Dead Trail Demo</h3><p>A first-person bodycam horror shooter. A trail through the woods at night leads into a flooded swamp, a steelworks and an underground station. The dead still walk there, ammunition is short, and something has gone very wrong with the animals.</p>
+<article class="project deadtrail">
+<a class="art" href="/dead-trail-demo/" aria-label="Play Dead Trail"><img src="assets/deadtrail-title.jpg" alt="Dead Trail title screen" width="1280" height="720"></a>
+<div class="project-body"><div class="tag"><i></i> VERSION 2.9 · EARLY DEMO · WORK IN PROGRESS</div><h3>Dead Trail Demo</h3><p>A first-person bodycam horror shooter built entirely in Three.js. Four playable levels, from a night trail to a flooded swamp and beyond.</p>
+<div class="actions"><a class="button" id="dt-play" href="/dead-trail-demo/" hidden>▶ Play in browser</a><a class="button secondary" href="https://github.com/gamthe3rd/dead-trail-demo/releases/latest/download/Dead-Trail-Demo-Setup.exe">Install on Windows</a><a class="button secondary" href="https://github.com/gamthe3rd/dead-trail-demo">Files and release notes</a></div>
+<small class="note" id="dt-status">Browser demo deployment pending · Needs a real graphics card · Very bloody</small></div></article>
+<details class="deadtrail-details"><summary>Game details, update notes and installation help</summary><div class="deadtrail-details-body">
+<p>A first-person bodycam horror shooter. A trail through the woods at night leads into a flooded swamp, a steelworks and an underground station. The dead still walk there, ammunition is short, and something has gone very wrong with the animals.</p>
 <p><strong>Built entirely with Three.js.</strong> No game engine. It began with one question: how real can a game look and feel inside an ordinary web page? It is here to show how far JavaScript can go.</p>
 <p><strong>This is an early demo, still rough in places.</strong> It is not the final version of the demo, and certainly not the finished game. Four levels are playable, twenty are planned. If you like it, tell somebody: the more people talk about it, the more gets made.</p>
 <ul class="features"><li>Creatures, weapons, physics and animation written in JavaScript, down to single hairs, drops of rain and the water you wade through</li><li>A full body behind the camera: every step, reload, wound and bandage is done by real hands, not a floating gun</li><li>Four levels, each ending with a giant animal that hunts and fights in its own way</li></ul>
 <div class="stack"><span>Three.js</span><span>JavaScript</span><span>WebGL 2</span><span>GLSL shaders</span><span>Web Audio</span></div>
-<div class="actions"><a class="button" id="dt-play" href="/dead-trail-demo/" hidden>▶ Play in browser</a><a class="button secondary" href="https://github.com/gamthe3rd/dead-trail-demo/releases/latest/download/Dead-Trail-Demo-Setup.exe">Install on Windows</a><a class="button secondary" href="https://github.com/gamthe3rd/dead-trail-demo">Files and release notes</a></div>
 <p class="note"><strong>In the browser:</strong> choose Play in browser. Nothing to install.<br><strong>Installed:</strong> choose Install on Windows, open the file, choose Install, then Play now. If Windows shows a blue warning, choose More info, then Run anyway: the program is new and not signed yet.</p>
 <p class="note"><strong>The first load takes the longest, possibly a few minutes.</strong> The first visit to each level is slow too. If the picture stands still, it is still working. Next time is much faster.</p>
 <p class="note" id="dt-version"><strong>Version 2.9.</strong> Newest update: 2.9.9, December 29, 2026. <a href="https://github.com/gamthe3rd/dead-trail-demo/blob/main/CHANGELOG.md">What is new</a></p>
-<small class="note" id="dt-status">Browser demo deployment pending · Needs a real graphics card · Very bloody</small></div></article>
+</div></details>
 <div class="gallery" aria-label="Dead Trail gameplay screenshots"><figure><img src="assets/deadtrail-1.jpg" alt="A giant silverback gorilla roars in the light of the flashlight, on a trail through night woods" loading="lazy"><figcaption>HOLLOW CREEK TRAIL <span>The silverback</span></figcaption></figure><figure><img src="assets/deadtrail-2.jpg" alt="A giant alligator lies in black water in the rain, its reflection below it" loading="lazy"><figcaption>THE SWAMP <span>The giant alligator</span></figcaption></figure><figure><img src="assets/deadtrail-3.jpg" alt="A zombified opossum leaps at the player in the dark, jaws wide open and claws out" loading="lazy"><figcaption>THE STEELWORKS <span>What is left of an opossum</span></figcaption></figure></div>
 <script>fetch('/dead-trail-demo/',{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok){document.getElementById('dt-play').hidden=false;document.getElementById('dt-status').textContent='Desktop Chrome or Edge · Real graphics card needed · Very bloody, not for children';}}).catch(function(){});</script>
 <article class="project welfare" style="margin-top:24px">
